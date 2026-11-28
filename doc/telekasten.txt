@@ -40,6 +40,7 @@ CONTENTS
         3.5 Calendar ....................... |telekasten.calendar|
         3.6 Picker mappings ................ |telekasten.picker_mappings|
         3.7 Multiple home directories....... |telekasten.switch_vaults|
+        3.8 Heading folds .................. |telekasten.heading_folds|
     4. Suggested mappings .................. |telekasten.mappings|
     5. FAQ ................................. |telekasten.faq|
         5.1 Windows ........................ |telekasten.windows|
@@ -307,6 +308,10 @@ telekasten.setup({opts})
         If `false`, the telekasten filetype will not be set. Markdown
         files will get the markdown filetype.
 
+        On Neovim 0.9 and newer, the telekasten filetype can use an installed
+        Markdown Tree-sitter parser. An existing language registration or a
+        native Telekasten parser takes precedence.
+
         Default: `true`
 
                                    *telekasten.settings.auto_set_syntax*
@@ -546,6 +551,14 @@ telekasten.setup({opts})
           Requires `viu` to be installed.
 
         Default: `telescope-media-files`
+
+                                  *telekasten.settings.search_ignore_patterns*
+    search_ignore_patterns: ~
+        Lua path patterns to skip when searching this vault by name or
+        contents. These extend Telescope's file exclusions. For example, to
+        keep Logseq backups out of |telekasten.search_notes()|: >
+            search_ignore_patterns = { "logseq/bak/" },
+<
 
                                     *telekasten.settings.follow_url_fallback*
     follow_url_fallback: ~
@@ -964,6 +977,9 @@ telekasten.goto_thisyear() ~
 telekasten.search_notes() ~
   Search through all notes via Telescope live grep, initialized with the word
   under the cursor.
+
+  See |telekasten.settings.search_ignore_patterns| to skip directories in
+  this search and in both modes of |telekasten.find_notes()|.
 
                                                    *telekasten.insert_link()*
 telekasten.insert_link({opts}) ~
@@ -1430,8 +1446,11 @@ Note:~
 --------------------------------------------------------------------------------
 Section 3.5: Picker mappings                      *telekasten.picker_mappings*
 
-When you are prompted with a telescope picker to select a note or media file,
-the following default mappings apply:
+Use the picker mappings to open a note or media file, insert its link, or yank
+the link. Press `?` in Telescope's normal mode to see the configured keys.
+Telescope versions that support descriptions also show the action names.
+
+The default mappings are:
 
   <CTRL> + <i>
     Inserts a link to the selected note / image.
@@ -1476,6 +1495,13 @@ With no `default_vault`, Telekasten uses `vaults.default` if present.
 Otherwise, a top-level `home` and its settings become the default vault.
 Use `:Telekasten switch_vault` to choose another configured vault.
 
+
+--------------------------------------------------------------------------------
+Section 3.8: Heading folds                              *telekasten.heading_folds*
+
+Telekasten notes support Markdown heading folds. Set `g:markdown_folding` to
+1 to enable them, then use |zc| and |zo| to close or open a section. With
+heading folding off, the window keeps its usual fold method.
 
 ================================================================================
 Section 4: Suggested Mappings                              *telekasten.mappings*

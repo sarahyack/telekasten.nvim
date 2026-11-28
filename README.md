@@ -65,6 +65,7 @@ also just insert a link to the note or yank a link instead of opening the note.
   - [Command palette](#command-palette)
 - [Customization](#customization)
   - [Highlights](#highlights)
+  - [Heading folds](#heading-folds)
   - [Mappings](#mappings)
 - [Features](#features)
   - [Vaults](#vaults)
@@ -179,6 +180,13 @@ pick the correct illustrations for your note.
 _Image pasting is supported by default on MacOS, it is not necessary to install
 any other tool._
 
+#### Markdown Tree-sitter parser
+
+On Neovim 0.9 and newer, installing a Markdown parser lets Tree-sitter parse
+Telekasten notes while their filetype stays `telekasten`. If you have a native
+Telekasten parser or already mapped the filetype to another language,
+Telekasten respects that choice.
+
 #### Other useful resources/plugins
 
 While they do not interact directly with Telekasten, the following plugins
@@ -232,7 +240,10 @@ The following sub-commands are defined:
 - `find_notes` : Find notes by title (filename)
 - `show_tags` : brings up the tag list. From there you can select a tag to search for tagged notes - or yank or insert the tag
 - `find_daily_notes` : Find daily notes by title (date).
-- `search_notes` : Search (grep) in all notes
+- `search_notes` : Search the text of your notes. To skip a directory in this
+  search and in both `find_notes` modes, set a Lua path pattern in the vault
+  configuration. For example, `search_ignore_patterns = { "logseq/bak/" }`
+  hides Logseq backups alongside the exclusions already configured in Telescope.
 - `insert_link` : Insert a link to a note
 - `follow_link` : Follow the link under the cursor
 - `goto_today` : Open today's daily note.
@@ -317,6 +328,12 @@ navigation button.
 hi tkLink ctermfg=Blue cterm=bold,underline guifg=blue gui=bold,underline
 hi tkBrackets ctermfg=gray guifg=gray
 ```
+
+### Heading folds
+
+Telekasten notes use Markdown’s heading folds when `vim.g.markdown_folding = 1`.
+Use `zc` to close the section under the cursor and `zo` to open it. With
+heading folding off, the window keeps its usual fold method.
 
 ### Mappings
 
@@ -488,6 +505,9 @@ the following mappings apply:
 - <kbd>RETURN / ENTER</kbd> : usually opens the selected note or performs the
   action defined by the called function
   - e.g. `insert_img_link()`'s action is to insert a link to the selected image.
+
+Press `?` in Telescope’s normal mode to see the picker mappings. Telescope
+versions that support descriptions show the action beside its configured key.
 
 ### Calendar
 

@@ -417,6 +417,18 @@ local function RenameNote()
     )
 end
 
+local function search_ignore_patterns(live_grep)
+    local patterns = config.options.search_ignore_patterns
+    if patterns then
+        local base = conf.file_ignore_patterns
+        if live_grep then
+            local grep = require("telescope.config").pickers.live_grep or {}
+            base = grep.file_ignore_patterns or base
+        end
+        return vim.list_extend(vim.deepcopy(base or {}), patterns)
+    end
+end
+
 --- FindNotes(opts)
 -- Select from notes
 -- @param opts table Options if they should differ from user's configuration
@@ -436,11 +448,20 @@ local function FindNotes(opts)
         local find_command = config.options.find_command
         local sort = config.options.sort
         local picker_actions = tkpickers.picker_actions
-        local attach_mappings = function(_, map)
-            tkpickers.apply_picker_mappings(opts)
+        local attach_mappings = function(prompt_bufnr, map)
+            tkpickers.apply_picker_mappings(opts)(prompt_bufnr, map)
             if config.options.enable_create_new then
-                map("i", "<c-n>", picker_actions.create_new(opts))
-                map("n", "<c-n>", picker_actions.create_new(opts))
+                local mapping_opts = vim.fn.has("nvim-0.7") == 1
+                        and { desc = "Create note" }
+                    or nil
+                for _, mode in ipairs({ "i", "n" }) do
+                    map(
+                        mode,
+                        "<c-n>",
+                        picker_actions.create_new(opts),
+                        mapping_opts
+                    )
+                end
             end
             return true
         end
@@ -448,6 +469,7 @@ local function FindNotes(opts)
         if opts.with_live_grep then
             builtin.live_grep({
                 prompt_title = "Find notes by live grep",
+                file_ignore_patterns = search_ignore_patterns(true),
                 cwd = cwd,
                 find_command = find_command,
                 attach_mappings = attach_mappings,
@@ -456,6 +478,7 @@ local function FindNotes(opts)
         else
             fileutils.find_files_sorted({
                 prompt_title = "Find notes by name",
+                file_ignore_patterns = search_ignore_patterns(),
                 cwd = cwd,
                 find_command = find_command,
                 attach_mappings = attach_mappings,
@@ -621,6 +644,7 @@ local function SearchNotes(opts)
 
         builtin.live_grep({
             prompt_title = "Search in notes",
+            file_ignore_patterns = search_ignore_patterns(true),
             cwd = config.options.home,
             search_dirs = { config.options.home },
             default_text = opts.default_text or vim.fn.expand("<cword>"),
@@ -1895,6 +1919,17 @@ local function Setup(cfg)
     M.note_type_templates = {
         normal = config.options.template_new_note,
     }
+
+    local language = vim.treesitter.language
+    if language and language.register then
+        local current = language.get_lang("telekasten")
+        if
+            (current == nil or current == "telekasten")
+            and not pcall(vim.treesitter.get_string_parser, "", "telekasten")
+        then
+            language.register("markdown", "telekasten")
+        end
+    end
 
     -- for previewers to pick up our syntax, we need to tell plenary to override `.md` with our syntax
     if config.options.auto_set_filetype or config.options.auto_set_syntax then
